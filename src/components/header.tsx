@@ -3,6 +3,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Button } from './ui/button';
+import { Landmark, FileText } from 'lucide-react';
 
 export default function Header() {
   const logo = PlaceHolderImages.find(img => img.id === 'gavel-logo');
@@ -31,7 +33,13 @@ export default function Header() {
             <Link href="/cases" passHref>
               <Button variant="outline">
                 <Landmark className="mr-2 h-4 w-4" />
-                Case Management
+                Register Case
+              </Button>
+            </Link>
+            <Link href="/filed-cases" passHref>
+              <Button variant="outline">
+                <FileText className="mr-2 h-4 w-4" />
+                Filed Cases
               </Button>
             </Link>
         </div>
@@ -39,6 +47,3 @@ export default function Header() {
     </header>
   );
 }
-
-import { Button } from './ui/button';
-import { Landmark } from 'lucide-react';
