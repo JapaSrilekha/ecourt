@@ -39,23 +39,11 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/cases/{caseId}",
-        "definition": {
-          "entityName": "Case",
-          "schema": {
-            "$ref": "#/backend/entities/Case"
-          },
-          "description": "Stores individual court cases. The 'caseId' is the unique identifier for each case.",
-          "params": [
-            {
-              "name": "caseId",
-              "description": "The unique identifier of the case."
-            }
-          ]
-        }
-      }
-    ]
+    "/cases/{caseId}": {
+      "schema": {
+        "$ref": "#/entities/Case"
+      },
+      "description": "Stores individual court cases. The 'caseId' is the unique identifier for each case."
+    }
   }
 }
