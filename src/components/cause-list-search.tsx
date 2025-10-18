@@ -100,7 +100,7 @@ export default function CauseListSearch() {
   };
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
+    <Card className="w-full max-w-lg mx-auto">
       <CardHeader>
         <CardTitle>Download Cause List</CardTitle>
         <CardDescription>Select court details and date to download the cause list for the entire complex.</CardDescription>
