@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar as CalendarIcon, Download } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
-import { getStates, getDistricts, getCourtComplexes, getCourts } from '@/app/actions/cause-list-actions';
+import { getStates, getDistricts, getCourtComplexes } from '@/app/actions/cause-list-actions';
 import { useToast } from '@/hooks/use-toast';
 
 type SelectItem = {
@@ -23,12 +23,10 @@ export default function CauseListSearch() {
   const [states, setStates] = useState<SelectItem[]>([]);
   const [districts, setDistricts] = useState<SelectItem[]>([]);
   const [complexes, setComplexes] = useState<SelectItem[]>([]);
-  const [courts, setCourts] = useState<SelectItem[]>([]);
 
   const [selectedState, setSelectedState] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('');
   const [selectedComplex, setSelectedComplex] = useState('');
-  const [selectedCourt, setSelectedCourt] = useState('');
   const [date, setDate] = useState<Date | undefined>(new Date());
   
   const [isLoading, setIsLoading] = useState(false);
@@ -45,10 +43,8 @@ export default function CauseListSearch() {
     setSelectedState(stateId);
     setSelectedDistrict('');
     setSelectedComplex('');
-    setSelectedCourt('');
     setDistricts([]);
     setComplexes([]);
-    setCourts([]);
     if (stateId) {
       const districtData = await getDistricts(stateId);
       setDistricts(districtData);
@@ -58,22 +54,10 @@ export default function CauseListSearch() {
   const handleDistrictChange = async (districtId: string) => {
     setSelectedDistrict(districtId);
     setSelectedComplex('');
-    setSelectedCourt('');
     setComplexes([]);
-    setCourts([]);
     if (districtId) {
       const complexData = await getCourtComplexes(districtId);
       setComplexes(complexData);
-    }
-  };
-
-  const handleComplexChange = async (complexId: string) => {
-    setSelectedComplex(complexId);
-    setSelectedCourt('');
-    setCourts([]);
-    if (complexId) {
-      const courtData = await getCourts(complexId);
-      setCourts(courtData);
     }
   };
   
@@ -88,14 +72,15 @@ export default function CauseListSearch() {
     }
     
     setIsLoading(true);
+    const complexName = complexes.find(c => c.id === selectedComplex)?.name || 'the selected complex';
     toast({
         title: "Downloading...",
-        description: `Your cause list for ${selectedCourt ? courts.find(c=> c.id === selectedCourt)?.name : 'all courts'} is being prepared.`,
+        description: `Your cause list for all courts in ${complexName} is being prepared.`,
     });
 
     // Simulate PDF download
     setTimeout(() => {
-        const pdfContent = `Cause list for ${format(date, 'PPP')}`;
+        const pdfContent = `Cause list for ${complexName} for ${format(date, 'PPP')}`;
         const blob = new Blob([pdfContent], { type: 'application/pdf' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -118,7 +103,7 @@ export default function CauseListSearch() {
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
         <CardTitle>Download Cause List</CardTitle>
-        <CardDescription>Select court details and date to download the cause list.</CardDescription>
+        <CardDescription>Select court details and date to download the cause list for the entire complex.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Select onValueChange={handleStateChange} value={selectedState}>
@@ -135,17 +120,10 @@ export default function CauseListSearch() {
           </SelectContent>
         </Select>
 
-        <Select onValueChange={handleComplexChange} value={selectedComplex} disabled={!selectedDistrict}>
+        <Select onValueChange={setSelectedComplex} value={selectedComplex} disabled={!selectedDistrict}>
           <SelectTrigger><SelectValue placeholder="Select Court Complex" /></SelectTrigger>
           <SelectContent>
             {complexes.map(complex => <SelectItem key={complex.id} value={complex.id}>{complex.name}</SelectItem>)}
-          </SelectContent>
-        </Select>
-
-        <Select onValueChange={setSelectedCourt} value={selectedCourt} disabled={!selectedComplex}>
-          <SelectTrigger><SelectValue placeholder="Select Court (Optional, all if none)" /></SelectTrigger>
-          <SelectContent>
-            {courts.map(court => <SelectItem key={court.id} value={court.id}>{court.name}</SelectItem>)}
           </SelectContent>
         </Select>
         
@@ -172,7 +150,7 @@ export default function CauseListSearch() {
             </PopoverContent>
           </Popover>
 
-        <Button onClick={handleDownload} className="w-full" disabled={isLoading}>
+        <Button onClick={handleDownload} className="w-full" disabled={isLoading || !selectedComplex}>
           <Download className="mr-2 h-4 w-4" />
           {isLoading ? 'Downloading...' : 'Download Cause List'}
         </Button>

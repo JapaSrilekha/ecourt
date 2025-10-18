@@ -44,30 +44,6 @@ const MOCK_DATA = {
         '302': [ // Ghaziabad
              { id: '30201', name: 'Ghaziabad District Court' }
         ]
-    },
-    courts: {
-        '10101': [ // Mumbai City Civil Court
-            { id: '1010101', name: 'Court Room No. 1' },
-            { id: '1010102', name: 'Court Room No. 2' },
-        ],
-        '10102': [ // Small Causes Court, Mumbai
-            { id: '1010201', name: 'Court No. 5' },
-        ],
-        '10201': [
-            { id: '1020101', name: 'Main Court' },
-        ],
-        '20101': [
-             { id: '2010101', name: 'Court 10' },
-        ],
-        '20201': [
-             { id: '2020101', name: 'Fast-track Court 1' },
-        ],
-        '30101': [
-             { id: '3010101', name: 'CBI Court' },
-        ],
-        '30201': [
-             { id: '3020101', name: 'Additional Sessions Judge Court' },
-        ]
     }
 };
 
@@ -85,9 +61,3 @@ export async function getCourtComplexes(districtId: string) {
     await delay(500);
     return MOCK_DATA.complexes[districtId as keyof typeof MOCK_DATA.complexes] || [];
 }
-
-export async function getCourts(complexId: string) {
-    await delay(500);
-    return MOCK_DATA.courts[complexId as keyof typeof MOCK_DATA.courts] || [];
-}
-
