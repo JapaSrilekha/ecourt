@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { Download } from 'lucide-react';
+import Link from 'next/link';
+import { Download, Landmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getTodaysCauseList } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -61,14 +62,22 @@ a.click();
               />
             </div>
           )}
-          <h1 className="text-2xl font-bold text-foreground">
+          <Link href="/" className="text-2xl font-bold text-foreground">
             eCourts Monitor
-          </h1>
+          </Link>
         </div>
-        <Button onClick={handleDownload} id="download-cause-list-btn">
-          <Download className="mr-2 h-4 w-4" />
-          Download Cause List
-        </Button>
+        <div className="flex items-center gap-4">
+            <Link href="/cases" passHref>
+              <Button variant="outline">
+                <Landmark className="mr-2 h-4 w-4" />
+                Case Management
+              </Button>
+            </Link>
+            <Button onClick={handleDownload} id="download-cause-list-btn">
+              <Download className="mr-2 h-4 w-4" />
+              Download Cause List
+            </Button>
+        </div>
       </div>
     </header>
   );

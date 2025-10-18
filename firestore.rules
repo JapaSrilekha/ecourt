@@ -1,30 +1,25 @@
 /**
- * @fileoverview Firestore Security Rules for eCourts Application
- *
- * Core Philosophy:
- * This ruleset prioritizes data segregation into top-level collections (`courts`, `court_cases`, `cause_lists`) with independent authorization policies. Public read access is allowed on all collections, while writes are denied to prevent unauthorized data modification.
- *
- * Data Structure:
- * - /courts/{courtId}: Stores court details.
- * - /court_cases/{caseId}: Stores court case details.
+ * @description This ruleset defines access control for the eCourts system, focusing on courts, court cases, and cause lists.
+ * It emphasizes data segregation and avoids complex hierarchical rules for improved security and performance.
+ * @dataStructure
+ * - /courts/{courtId}: Stores details of each court.
+ * - /court_cases/{caseId}: Stores details of each court case.
  * - /cause_lists/{causeListId}: Stores cause lists.
- *
- * Key Security Decisions:
- * - All collections allow public reads (`get`, `list`).
- * - No write operations (`create`, `update`, `delete`) are allowed on any collection. This enforces a read-only data model.
- * - The design emphasizes authorization independence, avoiding the need for complex `get()` calls in security rules.
- * - The flat structure facilitates secure `list` operations without filtering based on document content.
+ * @keySecurityDecisions
+ * - Public read access is enabled for all collections to allow for easy data retrieval.
+ * - Write access is restricted to prevent unauthorized modifications.
+ * - No user-specific ownership is enforced; writes are generally disallowed.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows public read access to court details. No writes are allowed.
+     * @description Grants public read access to court documents and denies all write operations.
      * @path /courts/{courtId}
-     * @allow (get, list): Any user can read court details.
-     * @deny (create, update, delete): No user can create, update, or delete court details.
-     * @principle Public read access with no writes enforced.
+     * @allow (get, list): Any user can read court information.
+     * @deny (create, update, delete): No user can create, update, or delete court information.
+     * @principle Allows public reads, prohibits writes.
      */
     match /courts/{courtId} {
       allow get, list: if true;
@@ -32,11 +27,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows public read access to court case details. No writes are allowed.
+     * @description Grants public read access to court case documents and denies all write operations.
      * @path /court_cases/{caseId}
-     * @allow (get, list): Any user can read court case details.
-     * @deny (create, update, delete): No user can create, update, or delete court case details.
-     * @principle Public read access with no writes enforced.
+     * @allow (get, list): Any user can read court case information.
+     * @deny (create, update, delete): No user can create, update, or delete court case information.
+     * @principle Allows public reads, prohibits writes.
      */
     match /court_cases/{caseId} {
       allow get, list: if true;
@@ -44,11 +39,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows public read access to cause lists. No writes are allowed.
+     * @description Grants public read access to cause list documents and denies all write operations.
      * @path /cause_lists/{causeListId}
-     * @allow (get, list): Any user can read cause lists.
-     * @deny (create, update, delete): No user can create, update, or delete cause lists.
-     * @principle Public read access with no writes enforced.
+     * @allow (get, list): Any user can read cause list information.
+     * @deny (create, update, delete): No user can create, update, or delete cause list information.
+     * @principle Allows public reads, prohibits writes.
      */
     match /cause_lists/{causeListId} {
       allow get, list: if true;
