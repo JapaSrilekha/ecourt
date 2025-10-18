@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "CourtCase": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CourtCase",
+      "type": "object",
+      "description": "Represents a case registered in the eCourts system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CourtCase entity."
+        },
+        "caseNumber": {
+          "type": "string",
+          "description": "The case number assigned by the court."
+        },
+        "caseType": {
+          "type": "string",
+          "description": "The type of case (e.g., civil, criminal)."
+        },
+        "caseYear": {
+          "type": "number",
+          "description": "The year in which the case was registered."
+        },
+        "cnrNumber": {
+          "type": "string",
+          "description": "The CNR (Case Number Register) number of the case."
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "The date when the case was registered.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the case (e.g., pending, processing, finished).",
+          "format": "string"
+        },
+        "courtId": {
+          "type": "string",
+          "description": "Reference to the Court entity. (Relationship: Court 1:N CourtCase)"
+        }
+      },
+      "required": [
+        "id",
+        "caseNumber",
+        "caseType",
+        "caseYear",
+        "registrationDate",
+        "status",
+        "courtId"
+      ]
+    },
+    "Court": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Court",
+      "type": "object",
+      "description": "Represents a court in the eCourts system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Court entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the court."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the court."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "location"
+      ]
+    },
+    "CauseList": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CauseList",
+      "type": "object",
+      "description": "Represents a cause list for a specific court and date.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CauseList entity."
+        },
+        "courtId": {
+          "type": "string",
+          "description": "Reference to the Court entity. (Relationship: Court 1:N CauseList)"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date for which the cause list is generated.",
+          "format": "date-time"
+        },
+        "caseIds": {
+          "type": "array",
+          "description": "References to CourtCases on the cause list. (Relationship: CauseList 1:N CourtCase)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pdfUrl": {
+          "type": "string",
+          "description": "The URL to the PDF version of the cause list, if available.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "courtId",
+        "date"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/courts/{courtId}",
+        "definition": {
+          "entityName": "Court",
+          "schema": {
+            "$ref": "#/backend/entities/Court"
+          },
+          "description": "Stores details of each court. The 'courtId' is the unique identifier for each court.",
+          "params": [
+            {
+              "name": "courtId",
+              "description": "The unique identifier of the court."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/court_cases/{caseId}",
+        "definition": {
+          "entityName": "CourtCase",
+          "schema": {
+            "$ref": "#/backend/entities/CourtCase"
+          },
+          "description": "Stores details of each court case. Includes denormalized 'courtId' to allow efficient lookups of cases by court. The 'caseId' is the unique identifier for each case.",
+          "params": [
+            {
+              "name": "caseId",
+              "description": "The unique identifier of the court case."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/cause_lists/{causeListId}",
+        "definition": {
+          "entityName": "CauseList",
+          "schema": {
+            "$ref": "#/backend/entities/CauseList"
+          },
+          "description": "Stores cause lists.  Includes denormalized 'courtId' for efficient querying of cause lists by court.  The 'causeListId' is the unique identifier for each cause list.",
+          "params": [
+            {
+              "name": "causeListId",
+              "description": "The unique identifier of the cause list."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to manage court cases, courts, and cause lists, focusing on efficient querying and clear authorization.  The top-level collections `courts`, `court_cases`, and `cause_lists` segregate data based on entity type, ensuring homogeneous security postures within each collection.\n\n`courts` collection stores court details.\n`court_cases` collection stores details of each case.\n`cause_lists` collection stores the cause lists. The `caseIds` field contains the list of cases that belong to that cause list.\n\nThis design supports the application's core features, including case details input, listing checks, cause list downloads, and API access.  The denormalized `courtId` in `court_cases` and `cause_lists` enables efficient querying of cases and cause lists for a specific court.\n\n**Authorization Independence and QAPs:**\n\n*   **Authorization Independence:** The structure inherently supports authorization independence because no subcollections depend on parent document data for access control. This eliminates the need for `get()` calls in security rules and ensures atomic operations.\n*   **QAPs (Rules are not Filters):**  The segregation of data into distinct collections based on entity type allows for secure `list` operations.  Rules can be applied at the collection level to control access to documents based on `request.auth.uid` or other factors without needing to filter data based on document content.  The flat structure avoids complex hierarchical rules that would compromise security and performance."
+  }
+}
